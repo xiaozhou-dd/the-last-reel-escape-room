@@ -1,46 +1,57 @@
-# The Last Reel 🎞️
+# The Last Reel
 
-An original one-room escape game for the make.fun "best escape room game" bounty
-(https://make.fun/bounty/best-escape-room-game-20261221-1600).
-
-You are locked in a film projection room at night. The whole room is one frame:
-a rainy window, a hand-painted poster, a clock that stopped at 7:25, a desk
-with a three-wheel dial drawer, a screwed-shut wall vent, a threaded projector
-with an empty fuse socket, a fern, and a heavy exit door with a keypad and a
-brass keyhole.
+A one-room escape game set in a rain-locked cinema projection room.
+The last showing ended an hour ago, the door is locked, and the room
+itself remembers every code you need.
 
 ## The three locks
 
-1. **Drawer dial** — three wheels. The clue is hidden in plain sight: the
-   poster says "the show starts when time stopped", and the clock stopped at
-   7:25. Inside: a screwdriver.
-2. **Vent screws** — four screws, opened with the screwdriver. Inside: a fuse.
-3. **Door keypad + brass key** — power the projector with the fuse and its
-   last reel throws the four-digit code onto the screen; the brass key is
-   buried in the fern's soil. Code and key together open the door.
-
-An inventory bar at the bottom lists everything you have found; lock badges at
-the top track the three locks.
+1. **LOCK I — drawer dial.** The poster says *“when time stopped, the
+   reel kept turning.”* The wall clock beside it stopped at **7:25**, in
+   plain sight. Turn the dial to 725 and take the screwdriver.
+2. **LOCK II — screwed vent.** Four screws, one screwdriver. Inside: a
+   glass fuse, filament intact.
+3. **LOCK III — door keypad.** Fit the fuse, wake the projector, and it
+   throws **8146** huge on the screen. Type it on the keypad and turn
+   the brass key buried in the fern pot. Out into the rain.
 
 ## Play
 
-Static files, no build step, no network: open `game/index.html` in a desktop
-browser, or serve it:
+Static files, no build step, works offline. Open `game/index.html` in a
+desktop browser, or serve it:
 
-    node serve.ts        # http://localhost:8080
+```sh
+node serve.ts        # http://localhost:8077/
+```
 
-- Mouse: click objects in the room (hover shows a label).
-- Keyboard: `1`–`9` inspect objects, `D` drawer dial, `K` door keypad,
-  arrows/digits/`Enter` inside panels, `Esc` step back, `R` restart.
+- **Mouse:** click objects to search them; click dial and keypad digits.
+- **Keyboard:** number keys type codes, Backspace corrects, Esc closes,
+  `H` asks for an escalating hint, `?` opens help, Enter activates a
+  focused object.
+- Found items collect in the inventory bar; lock badges track progress;
+  idling too long makes the next thing to try glow.
 
 ## Layout
 
-- `main.ts` — entry program (Node 22): copies `game/` + `screenshots/` to
-  `/output` (or `$MAKEFUN_OUTPUT_DIR`) and writes `dossier.json`.
-- `vendor/makefun-game.ts` — the make.fun kit library, copied unchanged.
-- `game/` — the playable game: `index.html` (the room, hand-drawn SVG),
-  `src/logic.js` (pure game logic), `src/game.js` (UI), `src/style.css`.
-- `screenshots/` — 4 real browser renders of the game.
-- `tests/simulate.mjs` — headless playthrough test: `node tests/simulate.mjs`.
+- `game/index.html` — page shell: HUD, room, inventory bar.
+- `game/src/logic.js` — pure puzzle logic (state, locks, hints), no DOM.
+- `game/src/game.js` — SVG room, input, synthesized sound, modals.
+- `game/src/style.css` — letterboxed projection-room styling.
+- `tests/simulate.mjs` — headless playthrough and refusal tests.
+- `main.ts` — competition entrypoint: copies `game/` and
+  `screenshots/` to the output directory and writes `dossier.json`.
+- `vendor/makefun-game.ts` — competition kit library, unmodified.
+- `screenshots/` — real renders of the game, cover first.
+- `transcripts/` — how the AI session record is bundled at submission.
 
-MIT licensed (see `LICENSE`). All art, names and text are original.
+## Test
+
+```sh
+node tests/simulate.mjs
+MAKEFUN_OUTPUT_DIR=out node main.ts
+```
+
+Requires Node 22.18 or newer for the entrypoint and tests; the game
+itself is plain HTML, CSS and JavaScript with zero network requests.
+
+MIT licensed; see `LICENSE`.

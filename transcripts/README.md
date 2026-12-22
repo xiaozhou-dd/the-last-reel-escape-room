@@ -1,6 +1,15 @@
 # Transcripts
 
-The AI coding-agent session transcripts that built this entry are bundled at
-submission time with the make.fun kit CLI (`node cli/makefun.mjs bundle`),
-run from the top-level agent session once its subagents have finished, per
-the bounty requirements. They are not committed into this source bundle.
+The AI coding-session record for this entry is bundled at submission
+time with the competition kit CLI, from the top-level agent session,
+after all subagents have finished:
+
+```sh
+node cli/makefun.mjs bundle --repo <this repository> --out transcripts.tar.gz
+```
+
+The bundle is uploaded with the entry rather than committed here, so
+this folder only documents the step. Where the harness keeps no
+recorded session log on the machine, a handed-over export of the
+visible, game-related session (harness and model named, no invented
+times or usage) is passed with `bundle --session <file>` instead.

@@ -1,6 +1,1 @@
-[
-  { "name": "1-room.jpg", "query": "" },
-  { "name": "2-dial.jpg", "query": "?shot=dial" },
-  { "name": "3-projector.jpg", "query": "?shot=projector" },
-  { "name": "4-escaped.jpg", "query": "?shot=escaped" }
-]
+{"shots":[{"file":"screenshots/1-room.jpg","url":"game/index.html"},{"file":"screenshots/2-dial.jpg","url":"game/index.html?shot=dial"},{"file":"screenshots/3-projector.jpg","url":"game/index.html?shot=projector"},{"file":"screenshots/4-escaped.jpg","url":"game/index.html?shot=end"}],"viewport":{"height":800,"width":1280}}

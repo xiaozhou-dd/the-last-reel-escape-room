@@ -1,39 +1,78 @@
-// Headless playthrough test: drives the pure logic through the full
-// solution and the important failure branches. Run: node tests/simulate.mjs
-import assert from 'node:assert';
-import { createState, act, locksStatus } from '../game/src/logic.js';
+// Headless checks for The Last Reel logic: full escape, wrong codes refused,
+// locks refusing out of order, hints escalating, screenshot staging states.
+import assert from 'node:assert/strict';
+import {
+  act, askHint, closeModal, createState, enterDialDigit, enterKeypadDigit, has, stage,
+} from '../game/src/logic.js';
 
-const s = createState();
-assert.equal(locksStatus(s).filter(l => l.open).length, 0, 'starts with 3 closed locks');
+const dial = (s, code) => { for (const d of code) enterDialDigit(s, d); };
+const keys = (s, code) => { for (const d of code) enterKeypadDigit(s, d); };
 
-// failure branches first
-act(s, 'submit-dial', '000');
-assert.equal(s.drawerOpen, false, 'wrong dial code keeps drawer shut');
-act(s, 'try-vent');
-assert.equal(s.ventOpen, false, 'vent needs the screwdriver');
-act(s, 'try-projector');
-assert.equal(s.projectorOn, false, 'projector needs the fuse');
-act(s, 'submit-keypad', '8146');
-assert.equal(s.escaped, false, 'door code alone is not enough without the key');
-act(s, 'submit-keypad', '1234');
-assert.equal(s.escaped, false, 'wrong door code rejected');
+// Wrong dial code is refused and the drawer stays shut.
+{
+  const s = createState();
+  act(s, 'drawer');
+  dial(s, '123');
+  assert.equal(s.flags.drawerOpen, false);
+  assert.equal(s.dialEntry, '');
+  assert.ok(s.shake > 0);
+}
 
-// the clue is in plain sight
-act(s, 'examine-clock');  assert.match(s.message, /7:25/);
-act(s, 'examine-poster'); assert.match(s.message, /when time stopped/);
+// Vent and projector refuse before their tools exist.
+{
+  const s = createState();
+  act(s, 'vent');
+  assert.equal(s.flags.ventOpen, false);
+  act(s, 'projector');
+  assert.equal(s.flags.projectorOn, false);
+}
 
-// solution path
-act(s, 'search-plant');
-assert.ok(s.inventory.includes('brass-key'), 'brass key found in the fern');
-act(s, 'submit-dial', '725');
-assert.ok(s.drawerOpen && s.inventory.includes('screwdriver'), 'dial 725 opens drawer, screwdriver taken');
-act(s, 'try-vent');
-assert.ok(s.ventOpen && s.inventory.includes('fuse'), 'vent opens, fuse taken');
-act(s, 'try-projector');
-assert.ok(s.projectorOn && /8 1 4 6/.test(s.message), 'projector reveals 8146');
-assert.ok(!s.inventory.includes('fuse'), 'fuse consumed by projector');
-act(s, 'submit-keypad', '8146');
-assert.ok(s.doorOpen && s.escaped, 'keypad + brass key escapes');
-assert.equal(locksStatus(s).filter(l => l.open).length, 3, 'all 3 locks open at the end');
+// Correct door code without the brass key does not escape.
+{
+  const s = createState();
+  act(s, 'door');
+  keys(s, '8146');
+  assert.equal(s.flags.escaped, false);
+  closeModal(s);
+}
 
-console.log(`PASS: full playthrough escapes in ${s.moves} moves; inventory at end: ${s.inventory.join(', ')}`);
+// Hints escalate within a stage and name the plain-sight clue.
+{
+  const s = createState();
+  askHint(s);
+  const first = s.message;
+  askHint(s);
+  askHint(s);
+  assert.notEqual(s.message, first);
+  assert.match(s.message, /7, 2, 5/);
+  assert.equal(s.hintsUsed, 3);
+}
+
+// The full chain: fern key, stopped-clock dial, vent fuse, projector code, door.
+{
+  const s = createState();
+  act(s, 'fern');
+  assert.ok(has(s, 'brassKey'));
+  act(s, 'poster');
+  assert.equal(s.modal, 'poster');
+  closeModal(s);
+  act(s, 'clock');
+  act(s, 'drawer');
+  assert.equal(stage(s), 1);
+  dial(s, '725');
+  assert.ok(s.flags.drawerOpen && has(s, 'screwdriver'));
+  assert.equal(stage(s), 2);
+  act(s, 'vent');
+  assert.ok(s.flags.ventOpen && has(s, 'fuse'));
+  assert.equal(stage(s), 3);
+  act(s, 'projector');
+  assert.ok(s.flags.projectorOn && s.flags.codeSeen);
+  act(s, 'door');
+  keys(s, '0000');
+  assert.equal(s.flags.escaped, false);
+  keys(s, '8146');
+  assert.equal(s.flags.escaped, true);
+  assert.equal(stage(s), 4);
+}
+
+console.log('simulate: all playthrough and refusal checks passed');
