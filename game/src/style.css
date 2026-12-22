@@ -1,0 +1,84 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: #0d1219; color: #e9dfc9;
+  font-family: Georgia, 'Times New Roman', serif;
+  display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+}
+#hud {
+  width: min(1280px, 100vw); display: flex; align-items: center; gap: 18px;
+  padding: 10px 16px; flex-wrap: wrap;
+}
+.title { font-size: 24px; letter-spacing: 2px; font-weight: bold; }
+.title span { font-size: 14px; font-style: italic; letter-spacing: 0; color: #9db2c8; margin-left: 8px; }
+#locks { display: flex; gap: 8px; margin-left: auto; }
+.lock {
+  border: 1px solid #46536a; border-radius: 999px; padding: 4px 12px;
+  font-size: 14px; background: #1a2231; color: #c8d2de;
+}
+.lock.open { border-color: #5d8f5f; color: #a8e0a8; background: #16281a; }
+#moves { font-size: 14px; color: #9db2c8; min-width: 90px; text-align: right; }
+
+#stage { position: relative; width: min(1280px, 100vw); }
+#room { display: block; width: 100%; height: auto; border: 2px solid #232f42; border-radius: 10px; }
+.hot { cursor: pointer; }
+.hot:hover { filter: brightness(1.22) drop-shadow(0 0 6px rgba(255, 217, 138, .8)); }
+#tooltip {
+  position: absolute; pointer-events: none; background: rgba(13, 18, 25, .92);
+  border: 1px solid #c9a45c; color: #ffd98a; border-radius: 6px;
+  padding: 3px 10px; font-size: 14px; transform: translate(-50%, -140%); white-space: nowrap;
+}
+
+.panel {
+  position: absolute; right: 26px; top: 96px; width: 330px;
+  background: rgba(20, 27, 39, .96); border: 2px solid #c9a45c; border-radius: 12px;
+  padding: 16px 18px; box-shadow: 0 12px 40px rgba(0,0,0,.6);
+}
+.panel h2 { margin: 0 0 6px; font-size: 21px; letter-spacing: 1px; }
+.panel p { margin: 0 0 12px; font-size: 14px; color: #c8d2de; line-height: 1.45; }
+.panel .row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+button {
+  font-family: inherit; font-size: 15px; cursor: pointer;
+  background: #33415c; color: #e9dfc9; border: 1px solid #c9a45c;
+  border-radius: 8px; padding: 8px 14px;
+}
+button:hover { background: #42557a; }
+kbd {
+  background: #0d1219; border: 1px solid #46536a; border-bottom-width: 3px;
+  border-radius: 4px; padding: 0 5px; font-family: monospace; font-size: 12px;
+}
+#dial-wheels { display: flex; gap: 14px; justify-content: center; }
+.wheel-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.wheel-col button { padding: 2px 16px; font-size: 17px; }
+.wheel-digit {
+  font-family: monospace; font-size: 46px; font-weight: bold; color: #ffd98a;
+  background: #0d1219; border: 2px solid #46536a; border-radius: 8px;
+  width: 62px; text-align: center; padding: 4px 0;
+}
+.wheel-col.sel .wheel-digit { border-color: #ffd98a; box-shadow: 0 0 12px rgba(255,217,138,.55); }
+#keypad-entry {
+  font-family: monospace; font-size: 40px; letter-spacing: 14px; text-align: center;
+  color: #7fe8a8; background: #0e2a1e; border-radius: 8px; padding: 6px 0 6px 14px;
+}
+#keypad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+#keypad-grid button { font-family: monospace; font-size: 22px; padding: 10px 0; }
+
+#escaped-banner {
+  position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%);
+  background: rgba(20, 27, 39, .94); border: 2px solid #ffd98a; border-radius: 16px;
+  padding: 26px 44px; text-align: center; box-shadow: 0 16px 60px rgba(0,0,0,.7);
+}
+#escaped-banner h2 { margin: 0 0 8px; font-size: 40px; letter-spacing: 3px; color: #ffd98a; }
+#escaped-banner p { margin: 0 0 16px; color: #c8d2de; }
+
+footer { width: min(1280px, 100vw); padding: 12px 16px 20px; }
+#message {
+  font-size: 18px; line-height: 1.5; min-height: 54px;
+  background: #141b27; border-left: 4px solid #c9a45c; border-radius: 6px; padding: 10px 16px;
+}
+#inventory { margin-top: 10px; font-size: 17px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.inv-label { color: #9db2c8; }
+.inv-item {
+  background: #1a2231; border: 1px solid #c9a45c; border-radius: 999px; padding: 4px 14px;
+}
+#inv-items em { color: #7d8fa5; }
+.hint { margin-top: 8px; font-size: 13px; color: #7d8fa5; }

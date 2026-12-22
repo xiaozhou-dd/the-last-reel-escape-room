@@ -1,0 +1,6 @@
+[
+  { "name": "1-room.jpg", "query": "" },
+  { "name": "2-dial.jpg", "query": "?shot=dial" },
+  { "name": "3-projector.jpg", "query": "?shot=projector" },
+  { "name": "4-escaped.jpg", "query": "?shot=escaped" }
+]

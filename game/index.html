@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Reel — an escape room</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<header id="hud">
+  <div class="title">🎞️ THE LAST REEL <span>an escape room in one frame</span></div>
+  <div id="locks" aria-label="Locks"></div>
+  <div id="moves"></div>
+</header>
+
+<main id="stage">
+  <!-- The whole room, one frame. Every hotspot is a <g class="hot">. -->
+  <svg id="room" viewBox="0 0 1280 720" role="img" aria-label="A film projection room at night">
+    <defs>
+      <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2b3648"/><stop offset="1" stop-color="#1a2231"/>
+      </linearGradient>
+      <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#4a3a2c"/><stop offset="1" stop-color="#2c2118"/>
+      </linearGradient>
+      <radialGradient id="lampGlow" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#ffd98a" stop-opacity=".85"/>
+        <stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#ffe9b0" stop-opacity=".55"/>
+        <stop offset="1" stop-color="#ffe9b0" stop-opacity=".08"/>
+      </linearGradient>
+      <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#16283f"/><stop offset="1" stop-color="#33506e"/>
+      </linearGradient>
+      <linearGradient id="doorGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#5d4433"/><stop offset="1" stop-color="#3e2c20"/>
+      </linearGradient>
+    </defs>
+
+    <rect x="0" y="0" width="1280" height="560" fill="url(#wall)"/>
+    <rect x="0" y="560" width="1280" height="160" fill="url(#floor)"/>
+    <g stroke="#241a12" stroke-width="2" opacity=".5">
+      <path d="M0 600 H1280 M0 645 H1280 M0 692 H1280"/>
+      <path d="M160 560 L60 720 M420 560 L380 720 M700 560 L700 720 M980 560 L1040 720"/>
+    </g>
+    <rect x="0" y="548" width="1280" height="14" fill="#141b27"/>
+
+    <!-- window with rain -->
+    <g class="hot" data-act="examine-window" data-label="Rainy window">
+      <rect x="52" y="70" width="210" height="300" rx="8" fill="url(#night)" stroke="#0f1622" stroke-width="10"/>
+      <path d="M157 70 V370 M52 220 H262" stroke="#0f1622" stroke-width="8"/>
+      <circle cx="215" cy="120" r="24" fill="#e8eef4" opacity=".9"/>
+      <g stroke="#bcd3e8" stroke-width="2" opacity=".55" stroke-linecap="round">
+        <path d="M84 110 l-8 26 M120 170 l-8 26 M96 260 l-8 26 M196 200 l-8 26 M232 280 l-8 26 M140 310 l-8 26 M70 320 l-8 26"/>
+      </g>
+      <path d="M52 340 Q120 300 180 332 T262 326 V370 H52 Z" fill="#0e1a29" opacity=".8"/>
+    </g>
+
+    <!-- poster: the clue in plain sight -->
+    <g class="hot" data-act="examine-poster" data-label="Poster">
+      <rect x="316" y="64" width="196" height="272" rx="4" fill="#e9dfc9" stroke="#8a6f4d" stroke-width="4" transform="rotate(-1.5 414 200)"/>
+      <g transform="rotate(-1.5 414 200)" text-anchor="middle" font-family="Georgia, serif">
+        <text x="414" y="112" font-size="27" font-weight="bold" fill="#33415c">THE LAST</text>
+        <text x="414" y="146" font-size="34" font-weight="bold" fill="#8c3b2e">REEL</text>
+        <circle cx="414" cy="196" r="34" fill="none" stroke="#33415c" stroke-width="5"/>
+        <circle cx="414" cy="196" r="7" fill="#33415c"/>
+        <g fill="#e9dfc9"><circle cx="414" cy="172" r="8"/><circle cx="435" cy="208" r="8"/><circle cx="393" cy="208" r="8"/></g>
+        <text x="414" y="262" font-size="15" font-style="italic" fill="#33415c">the show starts</text>
+        <text x="414" y="284" font-size="16" font-weight="bold" fill="#8c3b2e">when time stopped</text>
+        <path d="M336 292 H492" stroke="#8c3b2e" stroke-width="3"/>
+      </g>
+    </g>
+
+    <!-- stopped clock 7:25 -->
+    <g class="hot" data-act="examine-clock" data-label="Stopped clock">
+      <circle cx="600" cy="140" r="62" fill="#efe7d3" stroke="#7a5c38" stroke-width="10"/>
+      <g font-family="Georgia, serif" font-size="19" fill="#33415c" text-anchor="middle">
+        <text x="600" y="96">12</text><text x="646" y="147">3</text><text x="600" y="196">6</text><text x="554" y="147">9</text>
+      </g>
+      <!-- hour hand just past 7, minute hand on 5 (=25) -->
+      <path d="M600 140 L572 162" stroke="#22304a" stroke-width="8" stroke-linecap="round"/>
+      <path d="M600 140 L624 178" stroke="#22304a" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="600" cy="140" r="6" fill="#8c3b2e"/>
+    </g>
+
+    <!-- shelf of film cans -->
+    <g class="hot" data-act="examine-shelf" data-label="Film cans">
+      <rect x="700" y="196" width="240" height="12" fill="#5d4433"/>
+      <g>
+        <circle cx="736" cy="162" r="34" fill="#9aa7b4" stroke="#5c6875" stroke-width="4"/><circle cx="736" cy="162" r="9" fill="#5c6875"/>
+        <circle cx="812" cy="162" r="34" fill="#b3a284" stroke="#7a6a4d" stroke-width="4"/><circle cx="812" cy="162" r="9" fill="#7a6a4d"/>
+        <circle cx="888" cy="162" r="34" fill="#8fa3b8" stroke="#54687c" stroke-width="4"/><circle cx="888" cy="162" r="9" fill="#54687c"/>
+      </g>
+      <rect x="700" y="300" width="240" height="12" fill="#5d4433"/>
+      <g font-family="Georgia, serif" font-size="15" fill="#e9dfc9">
+        <rect x="712" y="252" width="26" height="48" fill="#8c3b2e"/><rect x="742" y="246" width="26" height="54" fill="#33415c"/>
+        <rect x="772" y="256" width="26" height="44" fill="#5d7350"/><rect x="802" y="248" width="26" height="52" fill="#7a5c38"/>
+      </g>
+    </g>
+
+    <!-- projection screen (lights up with the code) -->
+    <g id="screen">
+      <rect x="700" y="330" width="250" height="150" rx="4" fill="#10151f" stroke="#7a5c38" stroke-width="6"/>
+      <g id="screen-code" opacity="0" text-anchor="middle" font-family="Georgia, serif">
+        <rect x="706" y="336" width="238" height="138" fill="#f4ead2"/>
+        <text x="792" y="382" font-size="15" letter-spacing="3" fill="#8c3b2e">THE DOOR REMEMBERS</text>
+        <text x="788" y="448" font-size="56" font-weight="bold" letter-spacing="8" fill="#22304a">8146</text>
+      </g>
+    </g>
+
+    <!-- vent -->
+    <g class="hot" data-act="try-vent" data-label="Wall vent">
+      <rect x="556" y="300" width="104" height="84" rx="6" fill="#46536a" stroke="#232f42" stroke-width="5"/>
+      <g id="vent-grille" stroke="#232f42" stroke-width="6">
+        <path d="M568 322 H648 M568 342 H648 M568 362 H648"/>
+      </g>
+      <g id="vent-screws" fill="#c8d2de">
+        <circle cx="568" cy="312" r="5"/><circle cx="648" cy="312" r="5"/>
+        <circle cx="568" cy="372" r="5"/><circle cx="648" cy="372" r="5"/>
+      </g>
+      <rect id="vent-hole" x="566" y="310" width="84" height="64" fill="#0a0f16" opacity="0"/>
+    </g>
+
+    <!-- desk with dial drawer -->
+    <g>
+      <rect x="300" y="470" width="330" height="18" fill="#6b4e35"/>
+      <rect x="316" y="488" width="298" height="120" fill="#54402c"/>
+      <rect x="316" y="488" width="298" height="120" fill="none" stroke="#33261a" stroke-width="4"/>
+      <g class="hot" data-act="try-drawer" data-open="dial" data-label="Drawer — dial lock">
+        <rect id="drawer-front" x="336" y="506" width="258" height="84" rx="6" fill="#6b4e35" stroke="#33261a" stroke-width="4"/>
+        <g id="drawer-dial" font-family="monospace" font-size="26" font-weight="bold" text-anchor="middle">
+          <rect x="416" y="528" width="34" height="42" rx="5" fill="#1c2635"/><text class="wheel" x="433" y="559" fill="#ffd98a">0</text>
+          <rect x="456" y="528" width="34" height="42" rx="5" fill="#1c2635"/><text class="wheel" x="473" y="559" fill="#ffd98a">0</text>
+          <rect x="496" y="528" width="34" height="42" rx="5" fill="#1c2635"/><text class="wheel" x="513" y="559" fill="#ffd98a">0</text>
+        </g>
+        <circle cx="372" cy="548" r="9" fill="#c9a45c" stroke="#7a5c38" stroke-width="3"/>
+      </g>
+      <!-- lamp -->
+      <circle cx="352" cy="392" r="120" fill="url(#lampGlow)"/>
+      <path d="M352 470 V408" stroke="#2c2118" stroke-width="7"/>
+      <path d="M318 408 L340 356 H364 L386 408 Z" fill="#c96f4a" stroke="#8c4a2e" stroke-width="3"/>
+      <circle cx="352" cy="402" r="10" fill="#ffe2a0"/>
+      <!-- papers + mug on desk -->
+      <rect x="470" y="452" width="86" height="16" fill="#e9dfc9" transform="rotate(-3 513 460)"/>
+      <rect x="566" y="440" width="30" height="30" rx="4" fill="#8c3b2e"/>
+    </g>
+
+    <!-- plant with the brass key -->
+    <g class="hot" data-act="search-plant" data-label="Fern">
+      <path d="M118 640 h96 l-12 68 h-72 Z" fill="#a85f3d" stroke="#74402a" stroke-width="4"/>
+      <g stroke="#4d7a4f" stroke-width="7" fill="none" stroke-linecap="round">
+        <path d="M166 640 Q120 560 84 548 M166 640 Q150 545 118 520 M166 640 Q178 540 210 516 M166 640 Q216 566 252 556 M166 640 Q166 548 166 512"/>
+      </g>
+      <g fill="#5d8f5f">
+        <ellipse cx="84" cy="546" rx="20" ry="9" transform="rotate(-24 84 546)"/>
+        <ellipse cx="116" cy="518" rx="20" ry="9" transform="rotate(-40 116 518)"/>
+        <ellipse cx="212" cy="514" rx="20" ry="9" transform="rotate(36 212 514)"/>
+        <ellipse cx="254" cy="554" rx="20" ry="9" transform="rotate(20 254 554)"/>
+        <ellipse cx="166" cy="508" rx="20" ry="9" transform="rotate(-84 166 508)"/>
+      </g>
+      <g id="plant-key">
+        <circle cx="196" cy="636" r="8" fill="none" stroke="#e3b959" stroke-width="4"/>
+        <path d="M202 642 l14 12 M210 648 l6-2 M214 654 l6-2" stroke="#e3b959" stroke-width="4"/>
+      </g>
+    </g>
+
+    <!-- rug -->
+    <g class="hot" data-act="examine-rug" data-label="Rug">
+      <ellipse cx="560" cy="672" rx="270" ry="40" fill="#5d3a4a"/>
+      <ellipse cx="560" cy="672" rx="228" ry="30" fill="none" stroke="#c9a45c" stroke-width="3" stroke-dasharray="10 8"/>
+      <g fill="#e9dfc9" font-size="17"><text x="400" y="678">✦</text><text x="540" y="684">✦</text><text x="680" y="678">✦</text></g>
+    </g>
+
+    <!-- projector -->
+    <g class="hot" data-act="try-projector" data-label="Projector">
+      <polygon id="beam-poly" points="856,470 706,352 706,462" fill="url(#beam)" opacity="0"/>
+      <rect x="838" y="540" width="120" height="14" fill="#33261a"/>
+      <path d="M858 554 l-14 92 M938 554 l14 92" stroke="#33261a" stroke-width="9"/>
+      <rect x="842" y="452" width="112" height="90" rx="12" fill="#3c4a5e" stroke="#1c2635" stroke-width="5"/>
+      <circle cx="872" cy="414" r="42" fill="none" stroke="#9aa7b4" stroke-width="9"/>
+      <circle cx="930" cy="414" r="42" fill="none" stroke="#9aa7b4" stroke-width="9"/>
+      <circle cx="872" cy="414" r="7" fill="#9aa7b4"/><circle cx="930" cy="414" r="7" fill="#9aa7b4"/>
+      <path d="M842 478 L812 466 V500 L842 490 Z" fill="#1c2635"/>
+      <circle id="projector-lamp" cx="826" cy="483" r="9" fill="#5c6875"/>
+      <rect x="884" y="500" width="52" height="26" rx="4" fill="#1c2635"/>
+      <text id="fuse-slot" x="910" y="518" font-size="13" fill="#8fa3b8" text-anchor="middle" font-family="monospace">FUSE ?</text>
+    </g>
+
+    <!-- exit door with keypad -->
+    <g>
+      <rect x="1024" y="86" width="196" height="522" fill="#141b27"/>
+      <g id="door-leaf">
+        <rect x="1040" y="102" width="164" height="506" fill="url(#doorGrad)" stroke="#241a12" stroke-width="5"/>
+        <rect x="1064" y="132" width="116" height="150" fill="none" stroke="#33261a" stroke-width="5"/>
+        <rect x="1064" y="420" width="116" height="150" fill="none" stroke="#33261a" stroke-width="5"/>
+        <circle cx="1122" cy="352" r="30" fill="#efe7d3" opacity=".14"/>
+        <text x="1122" y="362" font-size="30" text-anchor="middle">🎞️</text>
+      </g>
+      <rect id="door-light" x="1024" y="86" width="196" height="522" fill="#ffe9b0" opacity="0"/>
+      <g class="hot" data-act="try-door" data-open="keypad" data-label="Exit door — keypad + keyhole">
+        <rect x="1068" y="300" width="66" height="92" rx="8" fill="#1c2635" stroke="#46536a" stroke-width="4"/>
+        <rect x="1078" y="310" width="46" height="22" rx="3" fill="#0e2a1e"/>
+        <text id="keypad-display" x="1101" y="327" font-family="monospace" font-size="16" fill="#7fe8a8" text-anchor="middle">····</text>
+        <g fill="#c8d2de">
+          <circle cx="1088" cy="348" r="5"/><circle cx="1101" cy="348" r="5"/><circle cx="1114" cy="348" r="5"/>
+          <circle cx="1088" cy="364" r="5"/><circle cx="1101" cy="364" r="5"/><circle cx="1114" cy="364" r="5"/>
+          <circle cx="1088" cy="380" r="5"/><circle cx="1101" cy="380" r="5"/><circle cx="1114" cy="380" r="5"/>
+        </g>
+        <circle cx="1166" cy="346" r="13" fill="#c9a45c" stroke="#7a5c38" stroke-width="4"/>
+        <rect x="1162" y="346" width="8" height="18" fill="#33261a"/>
+      </g>
+      <rect x="1072" y="52" width="100" height="30" rx="5" fill="#2a1414" stroke="#8c3b2e" stroke-width="3"/>
+      <text id="exit-sign" x="1122" y="74" font-family="monospace" font-size="19" font-weight="bold" fill="#ff7a5c" text-anchor="middle">EXIT</text>
+    </g>
+
+    <!-- string of film frames along the top -->
+    <g opacity=".8">
+      <path d="M0 34 Q640 66 1280 30" stroke="#0f1622" stroke-width="3" fill="none"/>
+      <g fill="#e9dfc9" stroke="#33415c" stroke-width="2">
+        <rect x="180" y="36" width="44" height="32" transform="rotate(3 202 52)"/>
+        <rect x="470" y="46" width="44" height="32" transform="rotate(-2 492 62)"/>
+        <rect x="760" y="44" width="44" height="32" transform="rotate(2 782 60)"/>
+      </g>
+    </g>
+  </svg>
+
+  <div id="tooltip" hidden></div>
+
+  <!-- dial panel -->
+  <section id="panel-dial" class="panel" hidden aria-label="Drawer dial">
+    <h2>Drawer dial</h2>
+    <p>Three wheels. <kbd>←</kbd><kbd>→</kbd> pick a wheel, <kbd>↑</kbd><kbd>↓</kbd> or type digits, <kbd>Enter</kbd> tries it.</p>
+    <div id="dial-wheels"></div>
+    <div class="row">
+      <button id="dial-try">Try the drawer</button>
+      <button data-close>Step back (Esc)</button>
+    </div>
+  </section>
+
+  <!-- keypad panel -->
+  <section id="panel-keypad" class="panel" hidden aria-label="Door keypad">
+    <h2>Door keypad</h2>
+    <p>Four numbers, then the brass key. Type digits or click; <kbd>Enter</kbd> submits.</p>
+    <div id="keypad-entry">····</div>
+    <div id="keypad-grid"></div>
+    <div class="row">
+      <button id="keypad-try">Enter code + turn key</button>
+      <button data-close>Step back (Esc)</button>
+    </div>
+  </section>
+
+  <section id="escaped-banner" hidden>
+    <h2>🎞️ YOU ESCAPED</h2>
+    <p id="escaped-stats"></p>
+    <button id="again">Play again (R)</button>
+  </section>
+</main>
+
+<footer>
+  <div id="message" role="status"></div>
+  <div id="inventory" aria-label="Inventory"><span class="inv-label">🎒 Found:</span><span id="inv-items"><em>nothing yet — click around the room</em></span></div>
+  <div class="hint">Mouse: click objects · Keyboard: <kbd>1</kbd>–<kbd>9</kbd> inspect, <kbd>D</kbd> dial, <kbd>K</kbd> keypad, <kbd>R</kbd> restart</div>
+</footer>
+
+<script type="module" src="src/game.js"></script>
+</body>
+</html>
